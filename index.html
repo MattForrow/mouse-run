@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mouse Run</title>
+<script>
+  // Touch devices get the on-screen buttons and the landscape layout.
+  // (Add ?touch=1 to the address to force this on a desktop, for testing.)
+  if (window.matchMedia("(pointer: coarse)").matches || /[?&]touch=1/.test(location.search)) {
+    document.documentElement.classList.add("touch");
+  }
+</script>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #f7f7f7;
+    font-family: "Courier New", monospace;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+  h1 { margin: 0 0 12px; font-size: 22px; letter-spacing: 2px; }
+  #row { display: flex; align-items: center; gap: 12px; }
+  canvas {
+    width: min(95vw, 800px);
+    height: auto;
+    border: 2px solid #333;
+    background: #fff;
+    touch-action: none;
+  }
+  p { margin: 10px 0 0; font-size: 14px; text-align: center; }
+
+  /* ---------- Touch controls (only shown on touch devices) ---------- */
+  .pad, #rotate { display: none; }
+
+  .btn {
+    box-sizing: border-box;
+    border: 3px solid #333;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.06);
+    font: bold 18px "Courier New", monospace;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  .btn.down { background: rgba(0, 0, 0, 0.25); }
+  #bJump { background: rgba(120, 190, 120, 0.35); }
+  #bEat  { background: rgba(255, 207, 51, 0.45); }
+  #swap {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font: bold 14px "Courier New", monospace;
+    color: #333;
+    background: transparent;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 4px 10px;
+    opacity: 0.6;
+  }
+
+  html.touch { --pad: min(130px, 36vh); }
+  html.touch body { width: 100%; }
+  html.touch h1, html.touch p { display: none; }
+  html.touch body.swap #row { flex-direction: row-reverse; }
+  html.touch canvas {
+    width: min(800px, calc(100vw - 2 * var(--pad) - 100px), calc((100vh - 12px) * 2.6667));
+  }
+  html.touch .pad {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 12px;
+    width: calc(var(--pad) + 30px);
+    height: 100vh;
+    padding: 0 15px;
+    box-sizing: border-box;
+    touch-action: none;
+  }
+  html.touch .pad .pair { display: flex; gap: 10px; }
+  html.touch .pad .pair .btn { flex: 1; height: var(--pad); min-height: 70px; }
+  html.touch #padAct .btn { height: calc(var(--pad) * 0.8); }
+  @supports (height: 100dvh) {
+    html.touch canvas { width: min(800px, calc(100vw - 2 * var(--pad) - 100px), calc((100dvh - 12px) * 2.6667)); }
+    html.touch .pad { height: 100dvh; }
+  }
+
+  /* ---------- "Please rotate" screen ---------- */
+  #rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #fff;
+    background: #14142a;
+  }
+  #rotate .phone {
+    width: 44px;
+    height: 76px;
+    box-sizing: border-box;
+    border: 4px solid #ffcf33;
+    border-radius: 9px;
+    animation: tilt 2.4s ease-in-out infinite;
+  }
+  @keyframes tilt {
+    0%, 20%   { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(-90deg); }
+  }
+  @media (orientation: portrait) {
+    html.touch #rotate { display: flex; }
+  }
+</style>
+</head>
+<body>
+<h1>MOUSE RUN</h1>
+<div id="row">
+  <div class="pad" id="padMove">
+    <div class="pair">
+      <div class="btn" id="bLeft">&lt;</div>
+      <div class="btn" id="bRight">&gt;</div>
+    </div>
+    <button id="swap" type="button" aria-label="Swap the controls to the other sides">&lt;&gt;</button>
+  </div>
+  <canvas id="game" width="800" height="300"></canvas>
+  <div class="pad" id="padAct">
+    <div class="btn" id="bJump">JUMP</div>
+    <div class="btn" id="bEat">EAT</div>
+  </div>
+</div>
+<p>&larr; &rarr; = run back / forward &nbsp;|&nbsp; &uarr; / Space = jump &nbsp;|&nbsp; &darr; = eat cheese &nbsp;|&nbsp; R = restart<br>
+Jump over traps, dodge the boots and the red kites.<br>
+Press EAT when cheese is close for +1000 &mdash; run into it without eating and you're dead!</p>
+<div id="rotate">
+  <div class="phone"></div>
+  <div>Please rotate your device<br>to landscape to play.<br><small>(The game is paused.)</small></div>
+</div>
+<script src="setup.js"></script>
+<script src="world.js"></script>
+<script src="update.js"></script>
+<script src="draw.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
