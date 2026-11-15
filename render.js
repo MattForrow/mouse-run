@@ -4,13 +4,17 @@ function drawFoot(o) {
   const ph = footPhase(o);
   const cx = o.x + o.w / 2;
   if (ph === "warn") {
-    // A shadow on the path that grows and darkens until the boot lands
+    // A big dark shadow from the very first frame, with an orange outline that pulses
+    // faster as the boot gets closer. The sole also hangs at the top of the screen.
     const p = o.t / FOOT_WARN;
-    ctx.fillStyle = "rgba(0,0,0," + (0.12 + 0.3 * p) + ")";
+    const pulse = 0.5 + 0.5 * Math.sin(o.t * (0.25 + 0.45 * p));
+    ctx.fillStyle = "rgba(0,0,0," + (0.35 + 0.25 * p) + ")";
     ctx.beginPath();
-    ctx.ellipse(cx, GROUND + 4, (o.w / 2) * (0.4 + 0.6 * p), 7 * (0.5 + 0.5 * p), 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, GROUND + 5, o.w / 2 + 10, 9, 0, 0, Math.PI * 2);
     ctx.fill();
-    return;
+    ctx.strokeStyle = "rgba(255,110,20," + (0.45 + 0.55 * pulse) + ")";
+    ctx.lineWidth = 3;
+    ctx.stroke();
   }
   if (ph === "idle" || ph === "done") return;
 

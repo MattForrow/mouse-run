@@ -11,11 +11,40 @@ function makeCheese(x, air) {
   return { type: "cheese", x, y: air ? GROUND - 120 : GROUND - 28, w: 34, h: 26, air };
 }
 
-// Boots stay put on the screen (they do not scroll): the shadow shows where one will land,
-// biased toward the mouse's current spot so you have to move out of the way.
+// Is there room for a boot to land at x? Traps and cheese scroll left while the warning
+// shows, so check where they will be at landing time. Only one boot at a time.
+function footAreaClear(x) {
+  const landT = FOOT_WARN + FOOT_FALL;
+  for (const o of obstacles) {
+    if (o.type === "foot") return false;
+    if (o.type !== "trap" && o.type !== "cheese") continue;
+    const ox = o.x - speed * landT;
+    if (ox + o.w > x - FOOT_CLEAR && ox < x + FOOT_W + FOOT_CLEAR) return false;
+  }
+  return true;
+}
+
+// Boots stay put on the screen (they do not scroll): the shadow shows where one will land.
+// The first few land well ahead of or behind the mouse; later ones are aimed near it, so you
+// have to move out of the way. Returns null if there is no safe place for one right now.
 function makeFoot() {
-  const x = clamp(mouse.x + (Math.random() - 0.5) * 140 - FOOT_W / 2 + 16, 70, 620);
-  return { type: "foot", x, y: 0, w: FOOT_W, h: FOOT_H, on: true, t: 0 };
+  const easy = footsSpawned < FOOT_EASY;
+  for (let tries = 0; tries < 14; tries++) {
+    let x;
+    if (easy) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      x = mouse.x + 16 - FOOT_W / 2 + side * (120 + Math.random() * 90);
+    } else {
+      x = mouse.x + (Math.random() - 0.5) * 140 - FOOT_W / 2 + 16;
+    }
+    x = clamp(x, 70, 620);
+    if (easy && Math.abs(x + FOOT_W / 2 - (mouse.x + 16)) < 100) continue;
+    if (footAreaClear(x)) {
+      footsSpawned++;
+      return { type: "foot", x, y: 0, w: FOOT_W, h: FOOT_H, on: true, t: 0 };
+    }
+  }
+  return null;
 }
 
 function makeKite() {
@@ -35,7 +64,12 @@ function footPhase(o) {
 function footBottom(o) {
   const OFF = -20;
   switch (footPhase(o)) {
-    case "fall": return OFF + (GROUND - OFF) * ((o.t - FOOT_WARN) / FOOT_FALL);
+    case "warn": {
+      // The sole creeps down into view at the top of the screen and wobbles
+      const p = o.t / FOOT_WARN;
+      return OFF + (FOOT_HANG - OFF) * p + Math.sin(o.t * 0.6) * 2 * p;
+    }
+    case "fall": return FOOT_HANG + (GROUND - FOOT_HANG) * ((o.t - FOOT_WARN) / FOOT_FALL);
     case "down": return GROUND;
     case "rise": {
       const p = (o.t - FOOT_WARN - FOOT_FALL - FOOT_DOWN) / FOOT_RISE;
@@ -62,7 +96,10 @@ function spawnEvent() {
   const canKite = score > 300 && !obstacles.some(o => o.type === "kite");
 
   if (roll < 0.45 || (!canFoot && !canKite)) spawnTraps(x);
-  else if (roll < 0.75 && canFoot) obstacles.push(makeFoot());
+  else if (roll < 0.75 && canFoot) {
+    const f = makeFoot();
+    if (f) obstacles.push(f); else spawnTraps(x);       // no safe landing spot: a trap instead
+  }
   else if (canKite) obstacles.push(makeKite());
   else spawnTraps(x);
 
