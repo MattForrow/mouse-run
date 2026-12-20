@@ -25,26 +25,17 @@ function footAreaClear(x) {
 }
 
 // Boots stay put on the screen (they do not scroll): the shadow shows where one will land.
-// The first few land well ahead of or behind the mouse; later ones are aimed near it, so you
-// have to move out of the way. Returns null if there is no safe place for one right now.
+// A boot starts right over the mouse and follows it (see updateFoot), so it always lands on
+// you unless you move. Returns null if there is no safe place for one right now.
+function footXFor(mouseX) {
+  // Centre the boot's hit box on the mouse's hit box
+  return clamp(mouseX + 2 - FOOT_W / 2, 0, W - FOOT_W);
+}
+
 function makeFoot() {
-  const easy = footsSpawned < FOOT_EASY;
-  for (let tries = 0; tries < 14; tries++) {
-    let x;
-    if (easy) {
-      const side = Math.random() < 0.5 ? -1 : 1;
-      x = mouse.x + 16 - FOOT_W / 2 + side * (120 + Math.random() * 90);
-    } else {
-      x = mouse.x + (Math.random() - 0.5) * 140 - FOOT_W / 2 + 16;
-    }
-    x = clamp(x, 70, 620);
-    if (easy && Math.abs(x + FOOT_W / 2 - (mouse.x + 16)) < 100) continue;
-    if (footAreaClear(x)) {
-      footsSpawned++;
-      return { type: "foot", x, y: 0, w: FOOT_W, h: FOOT_H, on: true, t: 0 };
-    }
-  }
-  return null;
+  const x = footXFor(mouse.x);
+  if (!footAreaClear(x)) return null;
+  return { type: "foot", x, y: 0, w: FOOT_W, h: FOOT_H, on: true, t: 0 };
 }
 
 function makeKite() {

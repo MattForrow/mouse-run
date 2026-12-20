@@ -25,14 +25,14 @@ const FOOT_H = 150;
 const FOOT_WARN = 80, FOOT_FALL = 7, FOOT_DOWN = 34, FOOT_RISE = 26;   // stomp phases, in frames
 const FOOT_HANG = 30;             // how low the sole hangs at the top of the screen while the warning shows
 const FOOT_CLEAR = 150;           // a boot only lands where no trap or cheese is within this many px
-const FOOT_EASY = 3;              // the first few boots land ahead of / behind the mouse, never on it
+const FOOT_FREEZE = 30;           // a boot follows the mouse, then stops this many frames before it lands
 const KITE_LOCK = 40;             // frames the kite hovers over its target before diving
 
 // ---------- State ----------
 const mouse = { x: 110, y: GROUND, vy: 0, onGround: true, air: 0, frame: 0, nibble: 0, cooldown: 0, chomp: 0 };
 let obstacles = [];               // traps, cheese, feet and kites
 let popups = [];                  // floating "+1000" texts
-let speed, score, distanceToNext, cheeseTimer, cheeseSpawned, cheeseEaten, footsSpawned;
+let speed, score, distanceToNext, cheeseTimer, cheeseSpawned, cheeseEaten;
 let gameOver, lastTime, nightness, worldX;
 let started = false;
 let gameOverAt = 0;
@@ -52,7 +52,6 @@ function reset() {
   cheeseTimer = 420;              // the first cheese comes after about 7 seconds
   cheeseSpawned = 0;
   cheeseEaten = 0;
-  footsSpawned = 0;
   worldX = 0;
   nightness = 0;
   gameOver = false;

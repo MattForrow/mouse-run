@@ -38,6 +38,13 @@ function updateKite(k, dt) {
   }
 }
 
+// A boot tracks the mouse while it warns, then freezes for the last FOOT_FREEZE frames
+// (like the kite), so you can still run out from under it.
+function updateFoot(f, dt) {
+  f.t += dt;
+  if (f.t < FOOT_WARN - FOOT_FREEZE) f.x = footXFor(mouse.x);
+}
+
 function tryEat() {
   const front = mouse.x + 18;
   let best = null;
@@ -119,7 +126,7 @@ function update(dt) {
 
   for (const o of obstacles) {
     if (o.type === "trap" || o.type === "cheese") o.x -= speed * dt;
-    else if (o.type === "foot") o.t += dt;
+    else if (o.type === "foot") updateFoot(o, dt);
     else if (o.type === "kite") updateKite(o, dt);
   }
   obstacles = obstacles.filter(o => {
