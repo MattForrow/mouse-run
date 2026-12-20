@@ -53,7 +53,8 @@
   }
   #fs[hidden] { display: none; }
   canvas {
-    width: min(95vw, 800px);
+    /* As wide as the window allows, but never taller than the space under the title / above the help text */
+    width: min(95vw, calc((100vh - 170px) * 2.6667));
     height: auto;
     border: 2px solid #333;
     background: #fff;
