@@ -45,25 +45,24 @@ function updateFoot(f, dt) {
   if (f.t < FOOT_WARN - FOOT_FREEZE) f.x = footXFor(mouse.x);
 }
 
+// Eats the nearest cheese that is in reach. Returns true if there was one.
 function tryEat() {
   const front = mouse.x + 18;
   let best = null;
   for (const o of obstacles) {
     if (o.type !== "cheese") continue;
     const inReach = o.x - front <= EAT_REACH && o.x + o.w > mouse.x - 10;
-    const level = Math.abs((o.y + o.h / 2) - (mouse.y - 11)) < 45;
+    const level = Math.abs((o.y + o.h / 2) - (mouse.y - 11)) < EAT_LEVEL;
     if (inReach && level && (!best || o.x < best.x)) best = o;
   }
-  if (best) {
-    obstacles.splice(obstacles.indexOf(best), 1);
-    score += CHEESE_POINTS;
-    cheeseEaten++;
-    mouse.nibble = NIBBLE_FRAMES;
-    mouse.chomp = 0;
-    popups.push({ x: best.x + 10, y: best.y - 6, t: 0 });
-  } else {
-    mouse.cooldown = EAT_COOLDOWN;           // pressed too early: short penalty so you can't spam it
-  }
+  if (!best) return false;
+  obstacles.splice(obstacles.indexOf(best), 1);
+  score += CHEESE_POINTS;
+  cheeseEaten++;
+  mouse.nibble = NIBBLE_FRAMES;
+  mouse.chomp = 0;
+  popups.push({ x: best.x + 10, y: best.y - 6, t: 0 });
+  return true;
 }
 
 function update(dt) {
@@ -115,7 +114,18 @@ function update(dt) {
   if (mouse.nibble > 0) mouse.chomp += dt;
   if (eatQueued) {
     eatQueued = false;
-    if (mouse.nibble <= 0 && mouse.cooldown <= 0) tryEat();
+    if (mouse.nibble <= 0 && mouse.cooldown <= 0) eatBuffer = EAT_BUFFER;
+  }
+  // A press is remembered for a few frames: it eats as soon as cheese is in reach (and at the
+  // right height), so the timing doesn't have to be exact. Only a press that finds no cheese
+  // at all costs a short cooldown, so you can't just mash the button.
+  if (eatBuffer > 0) {
+    if (tryEat()) {
+      eatBuffer = 0;
+    } else {
+      eatBuffer -= dt;
+      if (eatBuffer <= 0) { eatBuffer = 0; mouse.cooldown = EAT_COOLDOWN; }
+    }
   }
 
   // ----- Obstacles -----

@@ -16,8 +16,10 @@ const JUMP_V = -11.8;
 const JUMP_BUFFER = 7;            // frames a jump press is remembered, so early presses still work
 const START_SPEED = 5;
 const MAX_SPEED = 11;
-const EAT_REACH = 64;             // cheese this close in front of the mouse can be eaten
-const EAT_COOLDOWN = 26;          // frames before you can try again after a miss
+const EAT_REACH = 100;            // cheese this close in front of the mouse can be eaten
+const EAT_LEVEL = 60;             // how far above / below the mouse's middle the cheese can be and still be eaten
+const EAT_BUFFER = 18;            // an early press is remembered this many frames and eats as soon as cheese is in reach
+const EAT_COOLDOWN = 20;          // frames before you can try again after a press that found no cheese
 const NIBBLE_FRAMES = 20;         // chewing time: no jumping
 const CHEESE_POINTS = 1000;
 const FOOT_W = 74;
@@ -38,6 +40,7 @@ let started = false;
 let gameOverAt = 0;
 let jumpBuffer = 0;
 let eatQueued = false;
+let eatBuffer = 0;                // frames left on a remembered EAT press
 let highScore = Number(localStorage.getItem("mouseHighScore") || 0);
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -57,6 +60,7 @@ function reset() {
   gameOver = false;
   jumpBuffer = 0;
   eatQueued = false;
+  eatBuffer = 0;
   mouse.x = 110;
   mouse.y = GROUND;
   mouse.vy = 0;
