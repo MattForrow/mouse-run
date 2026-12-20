@@ -12,9 +12,7 @@ function drawFoot(o) {
     ctx.beginPath();
     ctx.ellipse(cx, GROUND + 5, o.w / 2 + 10, 9, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Orange while it follows the mouse, red once it has locked on and will not move any more
-    const locked = o.t >= FOOT_WARN - FOOT_FREEZE;
-    ctx.strokeStyle = (locked ? "rgba(220,30,30," : "rgba(255,110,20,") + (0.45 + 0.55 * pulse) + ")";
+    ctx.strokeStyle = "rgba(255,110,20," + (0.45 + 0.55 * pulse) + ")";
     ctx.lineWidth = 3;
     ctx.stroke();
   }

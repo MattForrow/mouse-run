@@ -38,11 +38,10 @@ function updateKite(k, dt) {
   }
 }
 
-// A boot tracks the mouse while it warns, then freezes for the last FOOT_FREEZE frames
-// (like the kite), so you can still run out from under it.
+// A boot is aimed once, where the mouse is when it appears (see makeFoot), and then stays put:
+// stand still and it squashes you, move away during the warning and it misses.
 function updateFoot(f, dt) {
   f.t += dt;
-  if (f.t < FOOT_WARN - FOOT_FREEZE) f.x = footXFor(mouse.x);
 }
 
 // Eats the nearest cheese that is in reach. Returns true if there was one.
