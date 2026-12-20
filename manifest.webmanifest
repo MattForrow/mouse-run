@@ -1,0 +1,10 @@
+{
+  "name": "Mouse Run",
+  "short_name": "Mouse Run",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#f7f7f7",
+  "theme_color": "#f7f7f7"
+}

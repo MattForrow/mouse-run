@@ -45,6 +45,35 @@ if (isTouch) {
   document.addEventListener("dblclick", (e) => e.preventDefault());
 }
 
+// Full screen button. Android and iPad can go full screen from a button. iPhone Safari can't
+// for web pages, so the button stays hidden there (use Share > Add to Home Screen instead;
+// see manifest.webmanifest).
+function setupFullscreen() {
+  const btn = document.getElementById("fs");
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const allowed = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const installed = window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches
+    || navigator.standalone;
+  if (!btn || !request || !exit || !allowed || installed) return;
+
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const sync = () => { btn.textContent = isFull() ? "EXIT" : "FULL"; };
+  btn.hidden = false;
+  sync();
+  btn.addEventListener("click", () => {
+    if (isFull()) { exit.call(document); return; }
+    let result;
+    try { result = request.call(root); } catch (err) { return; }
+    // Android can also lock the screen to landscape once it is full screen
+    Promise.resolve(result).then(() => screen.orientation.lock("landscape")).catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", sync);
+  document.addEventListener("webkitfullscreenchange", sync);
+}
+if (isTouch) setupFullscreen();
+
 // Clear held keys when the window loses focus so the mouse doesn't keep running sideways
 window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 
