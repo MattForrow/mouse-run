@@ -27,6 +27,7 @@ const FOOT_H = 150;
 const FOOT_WARN = 80, FOOT_FALL = 7, FOOT_DOWN = 34, FOOT_RISE = 26;   // stomp phases, in frames
 const FOOT_HANG = 30;             // how low the sole hangs at the top of the screen while the warning shows
 const FOOT_CLEAR = 150;           // a boot only lands where no trap or cheese is within this many px
+const FOOT_FREEZE = 30;           // a boot follows the mouse, then stops this many frames before it lands
 const KITE_LOCK = 40;             // frames the kite hovers over its target before diving
 
 // ---------- State ----------

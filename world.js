@@ -25,9 +25,8 @@ function footAreaClear(x) {
 }
 
 // Boots stay put on the screen (they do not scroll): the shadow shows where one will land.
-// A boot is aimed right over the mouse at the moment it appears and does not follow after that
-// (see updateFoot), so it lands on you unless you move. Returns null if there is no safe place
-// for one right now.
+// A boot starts right over the mouse and follows it (see updateFoot), so it always lands on
+// you unless you move. Returns null if there is no safe place for one right now.
 function footXFor(mouseX) {
   // Centre the boot's hit box on the mouse's hit box
   return clamp(mouseX + 2 - FOOT_W / 2, 0, W - FOOT_W);
