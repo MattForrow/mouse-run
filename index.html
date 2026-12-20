@@ -135,6 +135,50 @@
   }
   html.touch #mid #fs { position: static; z-index: auto; opacity: 0.6; }
 
+  /* Tablets (iPad): the controls go at the left and right of the game, like a handheld, because
+     there is plenty of width. Phones are short, so they keep the strip under the game above.
+     A landscape phone is under about 430px tall; a landscape tablet is over 700px. */
+  @media (orientation: landscape) and (min-height: 600px) {
+    html.touch {
+      --pad: min(130px, 20vh);                    /* button size */
+      --side: calc(var(--pad) + 30px);            /* width of each control column */
+      --cw: min(calc(100vw - 2 * var(--side) - 24px), calc((var(--vh) - 12px) * 2.6667));
+    }
+    html.touch #row {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    html.touch canvas { width: var(--cw); order: 2; }
+    html.touch .pad {
+      width: var(--side);
+      height: var(--vh);
+      padding: 0 15px;
+      box-sizing: border-box;
+      align-items: stretch;
+      justify-content: center;
+    }
+    html.touch #padMove { order: 1; flex-direction: row; align-items: center; }
+    html.touch #padAct  { order: 3; flex-direction: column; gap: 12px; }
+    html.touch body.swap #padMove { order: 3; }
+    html.touch body.swap #padAct  { order: 1; }
+    html.touch #padMove .btn { flex: 1; height: var(--pad); min-height: 70px; }
+    html.touch #padAct .btn  { flex: none; height: calc(var(--pad) * 0.8); }
+    /* swap + full screen: small buttons along the bottom edge, under the game */
+    html.touch #mid {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      flex-direction: row;
+      gap: 10px;
+      padding: 0;
+    }
+  }
+
   /* ---------- "Please rotate" screen ---------- */
   #rotate {
     position: fixed;
