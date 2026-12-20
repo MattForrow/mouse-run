@@ -35,7 +35,7 @@ function footXFor(mouseX) {
 function makeFoot() {
   const x = footXFor(mouse.x);
   if (!footAreaClear(x)) return null;
-  return { type: "foot", x, y: 0, w: FOOT_W, h: FOOT_H, on: true, t: 0 };
+  return { type: "foot", x, y: 0, w: FOOT_W, h: FOOT_H, on: true, t: 0, landed: false };
 }
 
 function makeKite() {
@@ -121,8 +121,10 @@ function boxesOf(o) {
     case "cheese":
       return [{ x1: o.x + 4, y1: o.y + 4, x2: o.x + o.w - 4, y2: o.y + o.h }];
     case "foot": {
+      // A boot hurts while it falls and on the frame it lands (that is the stomp). Once it has
+      // landed it is only a wall (see footWall), so walking into it does not kill you.
       const ph = footPhase(o);
-      if (ph !== "fall" && ph !== "down" && ph !== "rise") return [];
+      if (ph !== "fall" && !(ph === "down" && !o.landed)) return [];
       const b = footBottom(o);
       return [{ x1: o.x + 10, y1: b - o.h, x2: o.x + o.w - 10, y2: b }];
     }
@@ -130,6 +132,15 @@ function boxesOf(o) {
       return [{ x1: o.x - 20, y1: o.y - 10, x2: o.x + 20, y2: o.y + 10 }];
   }
   return [];
+}
+
+// A boot that has landed (or is lifting off again) is solid but harmless: the mouse just can't
+// run through it. Returns its box, or null if the boot is not solid right now.
+function footWall(o) {
+  const ph = footPhase(o);
+  if (!(ph === "down" && o.landed) && ph !== "rise") return null;
+  const b = footBottom(o);
+  return { x1: o.x + 10, y1: b - o.h, x2: o.x + o.w - 10, y2: b };
 }
 
 function mouseBox() {

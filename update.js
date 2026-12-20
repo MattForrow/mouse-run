@@ -156,4 +156,27 @@ function update(dt) {
       if (overlaps(mb, b)) { endGame(); return; }
     }
   }
+
+  // A boot that has just landed has had its one chance to squash the mouse; from now on it is a
+  // wall: the mouse is stopped by it instead of being killed.
+  for (const o of obstacles) {
+    if (o.type === "foot" && footPhase(o) === "down") o.landed = true;
+  }
+  resolveFootWalls();
+}
+
+// Slide the mouse out of any solid boot, to whichever side is closer (and still inside the window)
+function resolveFootWalls() {
+  for (const o of obstacles) {
+    if (o.type !== "foot") continue;
+    const wall = footWall(o);
+    if (!wall) continue;
+    const mb = mouseBox();
+    if (!overlaps(mb, wall)) continue;
+    const toLeft = mb.x2 - wall.x1;               // how far to move left to be clear
+    const toRight = wall.x2 - mb.x1;              // how far to move right to be clear
+    const leftX = mouse.x - toLeft, rightX = mouse.x + toRight;
+    const goLeft = toLeft <= toRight ? leftX >= MOUSE_MIN_X : rightX > MOUSE_MAX_X;
+    mouse.x = clamp(goLeft ? leftX : rightX, MOUSE_MIN_X, MOUSE_MAX_X);
+  }
 }
