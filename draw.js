@@ -5,6 +5,18 @@ function mix(a, b, t) {
 }
 const rgb = (c) => "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
 
+// Outline for the mouse and traps so they stand out from the scenery:
+// dark by day, light at night.
+function outlineColor() {
+  return rgb(mix([30, 28, 40], [235, 235, 245], nightness));
+}
+
+// Soft shadow on the path under something standing on / above the ground.
+function drawGroundShadow(cx, halfW, scale) {
+  ctx.fillStyle = "rgba(0,0,0," + (0.28 * scale) + ")";
+  ctx.beginPath(); ctx.ellipse(cx, GROUND + 3, halfW * scale, 4 * scale, 0, 0, Math.PI * 2); ctx.fill();
+}
+
 // ---------- Scenery ----------
 function drawSky() {
   const top = mix([135, 200, 240], [18, 20, 50], nightness);
@@ -79,20 +91,34 @@ function drawMouse() {
   const x = mouse.x, y = mouse.y;
   const run = mouse.onGround && !gameOver && started;
   const bob = run ? Math.abs(Math.sin(mouse.frame)) * 2 : 0;
+  const outline = outlineColor();
+  // Shadow on the path: shrinks and fades while the mouse is in the air
+  drawGroundShadow(x + 2, 20, clamp(1 - (GROUND - y) / 160, 0.35, 1));
   ctx.save();
   ctx.translate(x, y - bob);
   if (!mouse.onGround && !gameOver) ctx.rotate(clamp(mouse.vy / 40, -0.3, 0.3));
 
-  // tail
-  ctx.strokeStyle = "#e8a0a8"; ctx.lineWidth = 2;
+  // tail (a thicker outline line underneath, then the pink tail on top)
+  ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(-14, -9);
-  ctx.quadraticCurveTo(-24, -4 + Math.sin(mouse.frame * 2) * 4, -30, -14); ctx.stroke();
+  ctx.quadraticCurveTo(-24, -4 + Math.sin(mouse.frame * 2) * 4, -30, -14);
+  ctx.strokeStyle = outline; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = "#e8a0a8"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineCap = "butt";
 
   // legs
   ctx.fillStyle = "#8a8a94";
+  ctx.strokeStyle = outline; ctx.lineWidth = 1.5;
   const s = run ? Math.sin(mouse.frame * 2) * 5 : 3;
-  ctx.fillRect(-8 + s, -4, 5, 4);
-  ctx.fillRect(6 - s, -4, 5, 4);
+  ctx.fillRect(-8 + s, -4, 5, 4); ctx.strokeRect(-8 + s, -4, 5, 4);
+  ctx.fillRect(6 - s, -4, 5, 4); ctx.strokeRect(6 - s, -4, 5, 4);
+
+  // Outline pass for body, head and ear: one thick stroke, then the fills cover the inner half
+  ctx.beginPath();
+  ctx.ellipse(0, -11, 16, 10, 0, 0, Math.PI * 2);
+  ctx.moveTo(22, -13); ctx.ellipse(14, -13, 8, 7, 0, 0, Math.PI * 2);
+  ctx.moveTo(15, -21); ctx.arc(10, -21, 5, 0, Math.PI * 2);
+  ctx.strokeStyle = outline; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.stroke();
 
   // body
   ctx.fillStyle = "#a9a9b4";
@@ -123,13 +149,19 @@ function drawMouse() {
 }
 
 function drawTrap(o) {
+  const outline = outlineColor();
+  drawGroundShadow(o.x + o.w / 2, o.w / 2 + 4, 1);
   ctx.fillStyle = "#c9985a";                       // wooden base
   ctx.fillRect(o.x, o.y + 8, o.w, 10);
   ctx.fillStyle = "#8a6330";
   ctx.fillRect(o.x, o.y + 16, o.w, 2);
-  ctx.strokeStyle = "#999"; ctx.lineWidth = 3;     // sprung bar
+  ctx.strokeStyle = outline; ctx.lineWidth = 2;    // outline round the base
+  ctx.strokeRect(o.x, o.y + 8, o.w, 10);
+  // sprung bar: a thicker dark line underneath, then the grey bar on top
   ctx.beginPath(); ctx.moveTo(o.x + 6, o.y + 9); ctx.lineTo(o.x + 6, o.y + 1);
-  ctx.lineTo(o.x + o.w - 8, o.y + 1); ctx.lineTo(o.x + o.w - 8, o.y + 9); ctx.stroke();
+  ctx.lineTo(o.x + o.w - 8, o.y + 1); ctx.lineTo(o.x + o.w - 8, o.y + 9);
+  ctx.strokeStyle = outline; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = "#b5b5b5"; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = "#d33";                          // bait / trigger
   ctx.fillRect(o.x + o.w - 14, o.y + 6, 6, 4);
 }
